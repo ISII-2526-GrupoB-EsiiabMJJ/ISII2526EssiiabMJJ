@@ -16,6 +16,7 @@ namespace AppForSEII2526.API.Controllers
             _logger = logger;
         }
 
+
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(RentalDetailDTO), (int)HttpStatusCode.OK)]
@@ -29,30 +30,43 @@ namespace AppForSEII2526.API.Controllers
             }
 
             var rental = await _context.Rental
-             .Where(r => r.Id == id)
-                 .Include(r => r.RentalItems) //join table RentalItems
-                    .ThenInclude(ri => ri.Device) //then join table Device
-                        .ThenInclude(device => device.Model) //then join table Model
-             .Select(r => new RentalDetailDTO(r.Id, r.RentalDate, r.Name,
-                    r.Surname, r.DeliveryAddress,
+                .Where(r => r.Id == id)
+                .Include(r => r.RentalItems)
+                    .ThenInclude(ri => ri.Device)
+                        .ThenInclude(device => device.Model)
+                .Select(r => new RentalDetailDTO(
+                    r.Id,
+                    r.RentalDate,
+                    r.Name,
+                    r.Surname,
+                    r.DeliveryAddress,
                     (PaymentMethodTypes)r.PaymentMethod,
-                    r.RentalDateFrom, r.RentalDateTo,
+                    r.RentalDateFrom,
+                    r.RentalDateTo,
                     r.RentalItems
-                        .Select(ri => new RentalItemDTO(ri.Device.Id,
-                                ri.Device.Model.NameModel,
-                                ri.Device.priceForRent)).ToList<RentalItemDTO>()))
-             .FirstOrDefaultAsync();
-
+                        .Select(ri => new RentalItemDTO(
+                            ri.Device.Id,
+                            ri.Device.Name,
+                            ri.Device.Brand,
+                            ri.Device.Model.NameModel,
+                            ri.Device.Year,
+                            ri.Device.Color,
+                            ri.Price,
+                            ri.Quantity
+                        ))
+                        .ToList()
+                ))
+                .FirstOrDefaultAsync();
 
             if (rental == null)
             {
-                _logger.LogError($"Error: Rental with id {id} does not exist");
+                _logger.LogError($"Error: Alquiler con id {id} no existe");
                 return NotFound();
             }
 
-
             return Ok(rental);
         }
+
 
         [HttpPost]
         [Route("[action]")]
@@ -61,20 +75,23 @@ namespace AppForSEII2526.API.Controllers
         [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)]
         public async Task<ActionResult> CreateRental(RentalForCreateDTO rentalForCreate)
         {
-            //any validation defined in PurchaseForCreate is checked before running the method so they don't have to be checked again
+
             if (rentalForCreate.RentalDateFrom <= DateTime.Today)
-                ModelState.AddModelError("RentalDateFrom", "Error! Your rental date must start later than today");
+                ModelState.AddModelError("RentalDateFrom", "Error! Tu fecha de alquiler debe comenzar después de hoy");
 
             if (rentalForCreate.RentalDateFrom >= rentalForCreate.RentalDateTo)
-                ModelState.AddModelError("RentalDateFrom&RentalDateTo", "Error! Your rental must end later than it starts");
+                ModelState.AddModelError("RentalDateFrom&RentalDateTo", "Error! Tu alquiler debe terminar después de que comience");
 
             if (rentalForCreate.RentalItems.Count == 0)
-                ModelState.AddModelError("RentalItems", "Error! You must include at least one movie to be rented");
+                ModelState.AddModelError("RentalItems", "Error! Tu alquiler debe incluir al menos un dispositivo para ser rentado");
+
+
+
 
             var user = _context.ApplicationUser.FirstOrDefault(au => au.UserName.Equals(rentalForCreate.CustomerUserName));
 
             if (user == null)
-                ModelState.AddModelError("RentalApplicationUser", "Error! The actual user doesn't exist");
+                ModelState.AddModelError("RentalApplicationUser", "Error! El usuario actual no existe");
 
             if (ModelState.ErrorCount > 0)
                 return BadRequest(new ValidationProblemDetails(ModelState));
@@ -91,6 +108,8 @@ namespace AppForSEII2526.API.Controllers
                     m.Id,
                     m.Model.NameModel,
                     m.quantityForRent,
+                    m.Color,
+                    m.Brand,
                     m.priceForRent,
                     //we count the number of rentalItems that are within the rental period
                     NumberOfRentedItems = m.RentedDevices.Count(ri => ri.Rent.RentalDateFrom <= rentalForCreate.RentalDateTo
@@ -102,7 +121,7 @@ namespace AppForSEII2526.API.Controllers
             Rental rental = new Rental(rentalForCreate.CustomerUserName, rentalForCreate.CustomerNameSurname,
               user, rentalForCreate.DeliveryAddress, DateTime.Now,
               (AppForSEII2526.API.Models.PaymentMethodTypes)rentalForCreate.PaymentMethod,
-              rentalForCreate.RentalDateFrom, rentalForCreate.RentalDateTo, new List<RentDevice>());
+              rentalForCreate.RentalDateFrom, rentalForCreate.RentalDateTo, rentalForCreate.TotalPrice, new List<RentDevice>());
 
             rental.ApplicationUserId = user.Id;
 
@@ -115,25 +134,39 @@ namespace AppForSEII2526.API.Controllers
             foreach (var item in rentalForCreate.RentalItems)
             {
                 var device = devices.FirstOrDefault(m => m.NameModel.Equals(item.Model));
-                //we must check that there is enough quantity to be rented in the database
-                Console.WriteLine("Numero de dispositivos NumberOfRentedItems:", device.NumberOfRentedItems);
-                Console.WriteLine("Cantidad  de dispositivos quantityForRent:", device.quantityForRent);
-             
-                if ((device == null) || (device.NumberOfRentedItems >= device.quantityForRent))
+
+                if (device == null)
                 {
-                    ModelState.AddModelError("RentalItems", $"Error! Device Model '{item.Model}' is not available for being rented from {rentalForCreate.RentalDateFrom.ToShortDateString()} to {rentalForCreate.RentalDateTo.ToShortDateString()}");
+                    ModelState.AddModelError(
+                        "RentalItems",
+                        $"Error! Device Model '{item.Model}' does not exist"
+                    );
+                }
+                else if (device.NumberOfRentedItems + item.QuantityForRent > device.quantityForRent)
+                {
+                    ModelState.AddModelError(
+                        "RentalItems",
+                        $"Error! Device Model '{item.Model}' is not available for being rented from {rentalForCreate.RentalDateFrom.ToShortDateString()} to {rentalForCreate.RentalDateTo.ToShortDateString()}"
+                    );
                 }
                 else
                 {
-                    // rental does not exist in the database yet and does not have a valid Id, so we must relate rentalitem to the object rental
-                    rental.RentalItems.Add(new RentDevice(device.Id, rental, device.priceForRent, item.DeviceID));
+                    rental.RentalItems.Add(
+                        new RentDevice(
+                            device.Id,
+                            rental,
+                            device.priceForRent,
+                            item.QuantityForRent
+                        )
+                    );
+
                     item.PriceForRent = device.priceForRent;
                 }
             }
-            rental.TotalPrice = rental.RentalItems.Sum(ri => ri.Price * numDays);
+            rental.TotalPrice = rental.RentalItems.Sum(ri => ri.Price * ri.Quantity * numDays);
 
 
-            //if there is any problem because of the available quantity of movies or because the movie does not exist
+            //if there is any problem because of the available quantity of movies or because the device does not exist
             if (ModelState.ErrorCount > 0)
             {
                 return BadRequest(new ValidationProblemDetails(ModelState));

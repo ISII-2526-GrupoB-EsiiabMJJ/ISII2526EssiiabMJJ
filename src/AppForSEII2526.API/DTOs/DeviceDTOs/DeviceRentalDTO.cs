@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -18,8 +19,9 @@ namespace AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs
             string name,
             string model,
             string color,
-            string brand
-          
+            string brand,
+            int quantity
+
             )
         {
             this.Id = id;
@@ -29,12 +31,13 @@ namespace AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs
             this.Model = model;
             this.Color = color;
             this.Brand = brand;
-         
+            this.Quantity = quantity;
+
         }
 
         public int Id { get; set; }
         public int Year { get; set; }
-     
+
 
 
         public double priceForRent { get; set; }
@@ -42,7 +45,7 @@ namespace AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs
         public string Model { get; set; }
         public string Color { get; set; }
         public string Brand { get; set; }
-
+        public int Quantity { get; set; }
         public override bool Equals(object? obj)
         {
             if (obj is DeviceRentalDTO device)
@@ -53,7 +56,8 @@ namespace AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs
                        Color == device.Color &&
                        Brand == device.Brand &&
                        priceForRent == device.priceForRent &&
-                       Year == device.Year;
+                       Year == device.Year &&
+                       Quantity == device.Quantity;
             }
             return false;
         }
