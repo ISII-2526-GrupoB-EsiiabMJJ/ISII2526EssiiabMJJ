@@ -16,7 +16,7 @@ namespace AppForSEII2526.UT.RentalsController_test
 {
     public class GetRentals_test : AppForSEII25264SqliteUT
     {
-        // Constructor para inicializar la base de datos de prueba
+      
         public GetRentals_test()
         {
             var models = new List<Model>()
@@ -35,9 +35,9 @@ namespace AppForSEII2526.UT.RentalsController_test
                 new Device(4, 2025, QualityType.MediumHight, 5, 10, 64.99, 2299.99, "RTX 5090 OC Edition","Negro/Rojo","ASUS","Versión overclockeada con triple ventilador", models[0], new List<RentDevice>(), new List<ReviewItem>(), new List<PurchaseItem>())
             };
 
-            var user = new ApplicationUser("1", "Petru", "Vlad", "petruvlad@uclm.es");
+            var user = new ApplicationUser("2", "Jaime", "Cátedra", "jaime.catedra@uclm.es");
 
-            var rentDevices = new List<RentDevice>();
+            /*var rentDevices = new List<RentDevice>();
             // Se añaden los primeros 2 dispositivos como ítems de alquiler al setup
             foreach (var device in devices.Take(2))
             {
@@ -49,24 +49,48 @@ namespace AppForSEII2526.UT.RentalsController_test
                     Quantity = 1
                 };
                 rentDevices.Add(rd);
-            }
+            }*/
+            var rentDevices = new List<RentDevice>();
+
+            var rd1 = new RentDevice
+            {
+                Device = devices[0], // RTX 5090
+                DeviceId = devices[0].Id,
+                Price = devices[0].priceForRent,
+                Quantity = 2
+            };
+
+            var rd2 = new RentDevice
+            {
+                Device = devices[1], // RTX 5080
+                DeviceId = devices[1].Id,
+                Price = devices[1].priceForRent,
+                Quantity = 4
+            };
+
+            rentDevices.Add(rd1);
+            rentDevices.Add(rd2);
 
             var rental = new Rental(
-                name: "petruvlad@uclm.es",
-                surname: "Petru Vlad",
+                name: "Jaime",
+                surname: "Cátedra",
                 applicationUser: user,
                 deliveryAddress: "Calle Luna 45",
+               
                 rentalDate: DateTime.Parse("2025-11-01"),
                 paymentMethod: PaymentMethodTypes.CreditCard,
                 rentalDateFrom: DateTime.Parse("2025-11-01"),
                 rentalDateTo: DateTime.Parse("2025-11-04"),
+                totalPrice: 300.48,
                 rentalItems: rentDevices
             );
 
             foreach (var rd in rentDevices)
             {
                 rd.Rent = rental;
-                rd.RentalId = rental.Id;
+       
+                rd.Price = rd.Price;
+                rd.Quantity = rd.Quantity;
             }
 
             _context.Add(user);
@@ -76,7 +100,7 @@ namespace AppForSEII2526.UT.RentalsController_test
             _context.SaveChanges();
         }
 
-        // Prueba para verificar que la búsqueda de un alquiler inexistente retorna NotFound (404)
+        
         [Fact]
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
@@ -86,11 +110,11 @@ namespace AppForSEII2526.UT.RentalsController_test
             ILogger<RentalsController> logger = mock.Object;
 
             var controller = new RentalsController(_context, logger);
-            var result = await controller.GetRental(0); // ID 0 no existe
+            var result = await controller.GetRental(0); 
             Assert.IsType<NotFoundResult>(result);
         }
 
-        // Prueba para verificar que la búsqueda de un alquiler existente retorna Ok (200) con los datos correctos
+       
         [Fact]
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
@@ -100,13 +124,13 @@ namespace AppForSEII2526.UT.RentalsController_test
             ILogger<RentalsController> logger = mock.Object;
 
             var controller = new RentalsController(_context, logger);
-
-            // Objeto DTO esperado con la corrección de 2 ítems de alquiler
+            var rental = _context.Rental.First();
+           
             var expectedRental = new RentalDetailDTO(
-                1,
+                rental.Id,
                 DateTime.Parse("2025-11-01"),
-                "petruvlad@uclm.es",
-                "Petru Vlad",
+                "Jaime",
+                "Cátedra",
                 "Calle Luna 45",
                 PaymentMethodTypes.CreditCard,
                 DateTime.Parse("2025-11-01"),
@@ -114,50 +138,38 @@ namespace AppForSEII2526.UT.RentalsController_test
                 new List<RentalItemDTO>()
             );
 
-            // Primer ítem esperado
+          
+           
             expectedRental.RentalItems.Add(new RentalItemDTO(
                 1,
-                "NVIDIA GeForce RTX 5090",
-                59.99
+                "RTX 5090 Founders Edition",    // Name
+                "NVIDIA",                       // Brand
+                "NVIDIA GeForce RTX 5090",      // Model
+                2025,                           // Year
+                "Negro",                        // Color
+                59.99,                          // PriceForRent
+                2                               // QuantityForRent
             ));
 
-            // ⭐ CORRECCIÓN: Agregar el segundo ítem, ya que el setup de la DB tiene 2 ítems.
-            expectedRental.RentalItems.Add(new RentalItemDTO(
-                2,
-                "NVIDIA GeForce RTX 5080",
-                49.99
-            ));
-            // ⭐ Ahora expectedRental.RentalItems.Count es 2.
+                        expectedRental.RentalItems.Add(new RentalItemDTO(
+                            2,
+                            "RTX 5080 Gaming Pro",          // Name
+                            "MSI",                          // Brand
+                            "NVIDIA GeForce RTX 5080",      // Model
+                            2025,                           // Year
+                            "Plata",                        // Color
+                            49.99,                          // PriceForRent
+                            4                               // QuantityForRent
+                        ));
 
-            var result = await controller.GetRental(1);
+
+
+            var result = await controller.GetRental(rental.Id);
             var okResult = Assert.IsType<OkObjectResult>(result);
             var actualRental = Assert.IsType<RentalDetailDTO>(okResult.Value);
 
-            // Aserciones de las propiedades del alquiler
-            Assert.Equal(expectedRental.Id, actualRental.Id);
-            Assert.Equal(expectedRental.RentalDate, actualRental.RentalDate);
-            Assert.Equal(expectedRental.CustomerUserName, actualRental.CustomerUserName);
-            Assert.Equal(expectedRental.CustomerNameSurname, actualRental.CustomerNameSurname);
-            Assert.Equal(expectedRental.DeliveryAddress, actualRental.DeliveryAddress);
-            Assert.Equal(expectedRental.PaymentMethod, actualRental.PaymentMethod);
-            Assert.Equal(expectedRental.RentalDateFrom, actualRental.RentalDateFrom);
-            Assert.Equal(expectedRental.RentalDateTo, actualRental.RentalDateTo);
-
-            // Aserción del conteo de ítems (donde ocurría el error)
-            Assert.Equal(expectedRental.RentalItems.Count, actualRental.RentalItems.Count);
-
-            // Aserciones de las propiedades de los ítems
-            for (int i = 0; i < expectedRental.RentalItems.Count; i++)
-            {
-                var expectedItem = expectedRental.RentalItems[i];
-                var actualItem = actualRental.RentalItems[i];
-
-                Assert.Equal(expectedItem.DeviceID, actualItem.DeviceID);
-                Assert.Equal(expectedItem.Model, actualItem.Model);
-                Assert.Equal(expectedItem.PriceForRent, actualItem.PriceForRent);
-                // Nota: la aserción de Description está comentada porque no se incluyó en la definición de RentalItemDTO
-                // Assert.Equal(expectedItem.Description, actualItem.Description); 
-            }
+           
+            Assert.Equal(expectedRental, actualRental);
         }
     }
 }

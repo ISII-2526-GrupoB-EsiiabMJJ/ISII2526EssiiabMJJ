@@ -28,10 +28,10 @@ namespace AppForMovies.UT {
         {
             var deviceDTOs = new List<DeviceRentalDTO>()
             {
-                new DeviceRentalDTO(1, 2025, 59.99, "RTX 5090 Founders Edition", "NVIDIA", "Negro", "rtx"),
-                new DeviceRentalDTO(2, 2025, 49.99, "RTX 5080 Gaming Pro", "MSI", "Plata", "rtx"),
-                new DeviceRentalDTO(3, 2025, 39.99, "RTX 4080 Ti Dual Fan", "Gigabyte", "Blanco", "rtx"),
-                new DeviceRentalDTO(4, 2025, 64.99, "RTX 5090 OC Edition", "ASUS", "Negro/Rojo", "rtx")
+                new DeviceRentalDTO(1, 2025, 59.99, "RTX 5090 Founders Edition", "NVIDIA", "Negro", "rtx",1),
+                new DeviceRentalDTO(2, 2025, 49.99, "RTX 5080 Gaming Pro", "MSI", "Plata", "rtx",8),
+                new DeviceRentalDTO(3, 2025, 39.99, "RTX 4080 Ti Dual Fan", "Gigabyte", "Blanco", "rtx",6),
+                new DeviceRentalDTO(4, 2025, 64.99, "RTX 5090 OC Edition", "ASUS", "Negro/Rojo", "rtx",3    )
             };
 
             var allTests = new List<object[]>
