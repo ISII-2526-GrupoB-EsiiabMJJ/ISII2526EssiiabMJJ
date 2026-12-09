@@ -63,8 +63,8 @@ public class UCRentalDevices_UIT : UC_UIT
     {
         InitialStepsForRentalDevices_UIT();
 
-        var from = DateTime.Today.AddDays(0);
-        var to = DateTime.Today.AddDays(1);
+        var from = DateTime.Today.AddDays(1);
+        var to = DateTime.Today.AddDays(2);
 
         listDevices.FilterDevices("", "", from, to);
 
@@ -80,16 +80,36 @@ public class UCRentalDevices_UIT : UC_UIT
         var waitForm = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
         waitForm.Until(d => d.FindElements(By.Id("NameSurname")).Count > 0);
 
-        createRental.FillInRentalInfo("Jaime Cátedra", "Calle Universidad 1", paymentMethod);
+        createRental.FillInRentalInfo(
+            "Jaime Cátedra",
+            "Calle Universidad 1",
+            paymentMethod
+        );
+
         createRental.PressRentYourDevices();
 
-        try { createRental.PressOkModalDialog(); }
-        catch { _output.WriteLine($"[{paymentMethod}] No modal de confirmación"); }
+        _output.WriteLine($"[{paymentMethod}] URL después de Submit: {_driver.Url}");
+        _output.WriteLine($"[{paymentMethod}] PAGE SOURCE: {_driver.PageSource}");
+
+        try
+        {
+            createRental.PressOkModalDialog();
+        }
+        catch (WebDriverTimeoutException)
+        {
+            _output.WriteLine($"[{paymentMethod}] No apareció el modal de confirmación");
+        }
 
         var waitUrl = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
-        waitUrl.Until(d => d.Url.ToLower().Contains("detailrental"));
+
+        waitUrl.Until(d =>
+        {
+            _output.WriteLine($"[{paymentMethod}] URL actual: {d.Url}");
+            return d.Url.ToLower().Contains("detailrental");
+        });
 
         _output.WriteLine($"[{paymentMethod}] URL FINAL: " + _driver.Url);
+
         Assert.Contains("detailrental", _driver.Url.ToLower());
     }
 
@@ -204,7 +224,6 @@ public class UCRentalDevices_UIT : UC_UIT
         // 3. Ir a carrito
         listDevices.clickButton(By.Id("Rent"));
 
-        //createRental.PressRentYourDevices();
 
         // 4. Volver a modificar
         createRental.PressModifyDevices();

@@ -15,8 +15,8 @@ namespace AppForSEII2526.UT.RentalsController_test
 {
     public class PostRentals_test : AppForSEII25264SqliteUT
     {
-        private const string _userName = "petru.vlad@uclm.es";
-        private const string _customerNameSurname = "Petru Vlad";
+        private const string _userName = "Jaime";
+        private const string _customerNameSurname = "Cátedra";
         private const string _deliveryAddress = "Calle Luna 45";
 
         private const string _device1Name = "RTX 5090 Founders Edition";
@@ -24,6 +24,8 @@ namespace AppForSEII2526.UT.RentalsController_test
         private const string _model1Name = "NVIDIA GeForce RTX 5090";
         private const string _model2Name = "NVIDIA GeForce RTX 5080";
 
+        private const string _color1 = "Negro";
+        private const string _color2 = "Plata";
         public PostRentals_test()
         {
             var models = new List<Model>()
@@ -38,7 +40,7 @@ namespace AppForSEII2526.UT.RentalsController_test
                 new Device(2, 2025, QualityType.Medium, 8, 22, 49.99, 1699.99, _device2Name, "Plata", "MSI", "Ideal para gaming 4K con DLSS 4.0", models[1], new List<RentDevice>(), new List<ReviewItem>(), new List<PurchaseItem>())
             };
 
-            var user = new ApplicationUser("1", "Petru", "Vlad", _userName);
+            var user = new ApplicationUser("2", "Jaime", "Cátedra", _userName);
 
             var rentDevices = new List<RentDevice>();
             foreach (var device in devices)
@@ -48,28 +50,30 @@ namespace AppForSEII2526.UT.RentalsController_test
                     Device = device,
                     DeviceId = device.Id,
                     Price = device.priceForRent,
-                    Quantity = 1
+                    Quantity = device.quantityForRent
                 };
                 rentDevices.Add(rd);
             }
 
             var rental = new Rental(
-                name: "Petru",
-                surname: "Vlad",
+                name: "Jaime",
+                surname: "Cátedra",
                 applicationUser: user,
                 deliveryAddress: _deliveryAddress,
+                //id: 2,
                 rentalDate: DateTime.Now,
                 paymentMethod: PaymentMethodTypes.CreditCard,
                 rentalDateFrom: DateTime.Today.AddDays(2),
                 rentalDateTo: DateTime.Today.AddDays(5),
+                totalPrice: rentDevices.Sum(rd => rd.Price * rd.Quantity * (DateTime.Today.AddDays(5) - DateTime.Today.AddDays(2)).Days),
                 rentalItems: rentDevices
             );
-           
+           /*
             foreach (var rd in rentDevices)
             {
                 rd.Rent = rental;
-                rd.RentalId = rental.Id;
-            }
+                rd.RentId = rental.Id;
+            }*/
 
             _context.Add(user);
             _context.AddRange(models);
@@ -87,9 +91,72 @@ namespace AppForSEII2526.UT.RentalsController_test
             var logger = mock.Object;
             var controller = new RentalsController(_context, logger);
 
-            /*int id, string customerUserName, string customerNameSurname, 
-             * string deliveryAddress, PaymentMethodTypes paymentMethod, 
-             * DateTime rentalDateFrom, DateTime rentalDateTo, IList<RentalItemDTO> rentalItems*/
+            
+            var rentalDTO = new RentalForCreateDTO(
+                2,
+                _userName,
+                _customerNameSurname,
+                _deliveryAddress,
+                PaymentMethodTypes.CreditCard,
+                DateTime.Today.AddDays(2),
+                DateTime.Today.AddDays(5),
+                new List<RentalItemDTO>()
+                {
+                    new RentalItemDTO(
+                        1,                          // DeviceID
+                        _device1Name,               // Name
+                        "NVIDIA",                   // Brand
+                        _model1Name,                // Model
+                        2025,                       // Year
+                        _color1,                    // Color
+                        59.99,                      // PriceForRent
+                        2                           // QuantityForRent
+                    )
+                }
+            );
+
+            var expectedRental = new RentalDetailDTO(
+                            2,
+                            DateTime.Now,
+                            _userName,
+                            _customerNameSurname,
+                            _deliveryAddress,
+                            PaymentMethodTypes.CreditCard,
+                            DateTime.Today.AddDays(2),
+                            DateTime.Today.AddDays(5),
+                            new List<RentalItemDTO>()
+                            {
+                    new RentalItemDTO(
+                        1,
+                        _device1Name,
+                        "NVIDIA",
+                        _model1Name,
+                        2025,
+                        _color1,
+                        59.99,
+                        2
+                    )
+                            }
+            );
+
+            var result = await controller.CreateRental(rentalDTO);
+
+            var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+            var actualRental = Assert.IsType<RentalDetailDTO>(createdResult.Value);
+            Assert.Equal(expectedRental, actualRental);
+        }
+
+        /*MODIFICACION SPRINT 2
+        [Fact]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task CreateRental_Error_test()
+        {
+            var mock = new Mock<ILogger<RentalsController>>();
+            var logger = mock.Object;
+            var controller = new RentalsController(_context, logger);
+
+           
             var rentalDTO = new RentalForCreateDTO(
                1,
                 _userName,
@@ -100,63 +167,46 @@ namespace AppForSEII2526.UT.RentalsController_test
                 DateTime.Today.AddDays(5),
                 new List<RentalItemDTO>()
                 {
-                    new RentalItemDTO(1, _model1Name, 59.99)
+                    new RentalItemDTO(1, _model1Name, "Azul", 59.99)
                 }
             );
 
-            var expectedRental = new RentalDetailDTO(
-                2,
-                DateTime.Now,
-                _userName,
-                _customerNameSurname,
-                _deliveryAddress,
-                PaymentMethodTypes.CreditCard,
-                DateTime.Today.AddDays(2),
-                DateTime.Today.AddDays(5),
-                new List<RentalItemDTO>()
-                {
-                    new RentalItemDTO(1, _model1Name, 59.99)
-                } 
-            );
+            
 
             var result = await controller.CreateRental(rentalDTO);
 
-            var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-            var actualRental = Assert.IsType<RentalDetailDTO>(createdResult.Value);
-
-            Assert.Equal(expectedRental.CustomerUserName, actualRental.CustomerUserName);
-            Assert.Equal(expectedRental.CustomerNameSurname, actualRental.CustomerNameSurname);
-            Assert.Equal(expectedRental.DeliveryAddress, actualRental.DeliveryAddress);
-            Assert.Equal(expectedRental.RentalItems.Count, actualRental.RentalItems.Count);
-            Assert.Equal(expectedRental.RentalItems[0].DeviceID, actualRental.RentalItems[0].DeviceID);
-            Assert.Equal(expectedRental.RentalItems[0].Model, actualRental.RentalItems[0].Model);
-            Assert.Equal(expectedRental.RentalItems[0].PriceForRent, actualRental.RentalItems[0].PriceForRent);
-        }
+           var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var errors  = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            var expected_error = "Error! El color debe ser Blanco o Negro y no puede ser nulo";
+            
+            Assert.Equal(expected_error, errors.Errors["Color"][0]);
+        }*/
     }
 }
 /*{
-  "rentalDateFrom": "2025-11-30T00:00:00",
-  "rentalDateTo": "2026-12-05T00:00:00",
+  "rentalDateFrom": "2027-11-30T00:00:00",
+  "rentalDateTo": "2027-12-05T00:00:00",
   "deliveryAddress": "Av. españa 31",
-  "customerUserName": "Jaime de los campos",
-  "customerNameSurname": "Jaime de los campos",
+  "customerUserName": "jaime@uclm.es",
+  "customerNameSurname": "Jaime Cátedra",
   "rentalItems": [
     {
       "deviceID": 2,
       "priceForRent": 49.99,
-      "description": "Tarjeta gráfica de última generación ideal para gaming 4K y renderizado profesional.",
+      "quantityForRent": 2,
+     
       "model": "NVIDIA GeForce RTX 5080"
     },
     {
       "deviceID": 3,
       "priceForRent": 39.99,
-      "description": "Excelente rendimiento para videojuegos exigentes y aplicaciones de diseño 3D.",
+       "quantityForRent": 2,
       "model": "NVIDIA GeForce RTX 4080 Ti"
     },
     {
       "deviceID": 4,
       "priceForRent": 64.99,
-      "description": "Modelo tope de gama con gran eficiencia energética y potencia para IA y gráficos avanzados.",
+       "quantityForRent": 2,   
       "model": "NVIDIA GeForce RTX 5090"
     }
   ],
