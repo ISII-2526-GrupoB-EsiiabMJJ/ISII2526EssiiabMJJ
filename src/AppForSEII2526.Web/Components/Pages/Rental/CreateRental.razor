@@ -68,8 +68,9 @@
             <tr>
                 <th>DeviceID</th>
                 <th>Model</th>
+                <th>Brand</th>
                 <th>Price For Rent</th>
-                <th>Description</th>
+                <th>Quantity</th>
             </tr>
         </thead>
         <tbody>
@@ -78,8 +79,34 @@
                 <tr id="RentalItem_@item.Model">
                     <td>@item.DeviceID</td>
                     <td>@item.Model</td>
+                    <td>@item.Brand</td>
                     <td>@item.PriceForRent €</td>
-                    <td>@item.Description</td>
+                    <td>
+                        <div>
+                           
+
+                            <button type="button"
+                                    id="decrease_@item.DeviceID"
+                                    @onclick="() => DecreaseQuantity(item)">
+                                -
+                            </button>
+
+                            <input type="number"
+                                   id="quantity_@item.DeviceID"
+                                   min="0"
+                                   max="10"
+                                   step="1"
+                                   value="@item.QuantityForRent"
+                            
+                                   />
+
+                            <button type="button"
+                                    id="increase_@item.DeviceID"
+                                    @onclick="() => IncreaseQuantity(item)">
+                                +
+                            </button>
+                        </div>
+                    </td>
                 </tr>
             }
         </tbody>
@@ -124,7 +151,23 @@
       
        
     }
+    private void IncreaseQuantity(RentalItemDTO item)
+    {
+        if (item.QuantityForRent < 10)
+        {
+            item.QuantityForRent++;
+            StateHasChanged();
+        }
+    }
 
+    private void DecreaseQuantity(RentalItemDTO item)
+    {
+        if (item.QuantityForRent > 0)
+        {
+            item.QuantityForRent--;
+            StateHasChanged();
+        }
+    }
     private async Task OnDialogClose(bool isOk)
     {
 
@@ -151,7 +194,7 @@
                                 DeviceID = ri.DeviceID,
                                 Model = ri.Model,
                                 PriceForRent = ri.PriceForRent,
-                                Description = ri.Description
+                            QuantityForRent = ri.QuantityForRent
                             }
                             ).ToList(),
                         };

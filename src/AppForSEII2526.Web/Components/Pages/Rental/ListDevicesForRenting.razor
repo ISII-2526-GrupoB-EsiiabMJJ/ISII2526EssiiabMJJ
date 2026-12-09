@@ -100,7 +100,7 @@
                                 <th>Year</th>
                                 <th>Color</th>
                                 <th>Rental Price</th>
-                                <th>Rent</th>
+                                
                             </tr>
                         </thead>
                         <tbody>
@@ -113,6 +113,8 @@
                                     <td>@device.Year</td>
                                     <td>@device.Color</td>
                                     <td>@device.PriceForRent</td>
+                                  
+
                                     <td>
                                         <button class="btn btn-outline-secondary"
                                                 id="deviceToAdd_@device.Model"
@@ -208,7 +210,8 @@
         var item = new RentalItemDTO
             {
                 DeviceID = device.Id,
-                Description = $"{device.Brand} {device.Model}",
+           
+            QuantityForRent = 1,
                 PriceForRent = device.PriceForRent,
                 Model = device.Model
             };

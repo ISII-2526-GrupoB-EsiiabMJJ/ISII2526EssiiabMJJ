@@ -15,7 +15,7 @@ namespace AppForSEII2526.Web
             get
             {
                 int numberOfDays = (Rental.RentalDateTo - Rental.RentalDateFrom).Days;
-                return Convert.ToDecimal(Rental.RentalItems.Sum(ri => ri.PriceForRent * numberOfDays));
+                return Convert.ToDecimal(Rental.RentalItems.Sum(ri => ri.PriceForRent * ri.QuantityForRent * numberOfDays));
             }
         }
 
@@ -36,8 +36,9 @@ namespace AppForSEII2526.Web
                     {
                         DeviceID = rentalItem.DeviceID,
                         PriceForRent = rentalItem.PriceForRent,
-                        Description = rentalItem.Description,
-                        Model = rentalItem.Model
+                        QuantityForRent = rentalItem.QuantityForRent,
+                        Model = rentalItem.Model,
+                        Color = rentalItem.Color
                     });
                 }
             }
