@@ -36,7 +36,8 @@ namespace AppForSEII2526.API.Controllers
                         d.Name,
                         d.Model.NameModel,
                         d.Color,
-                        d.Brand
+                        d.Brand,
+                        d.quantityForRent
 
                         )
                 )

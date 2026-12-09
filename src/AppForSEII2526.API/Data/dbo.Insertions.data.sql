@@ -102,7 +102,7 @@ SET IDENTITY_INSERT [dbo].[Review] ON;
 INSERT INTO [dbo].[Review] (
     [ReviewId],
     [CustomerId],
-    [ApplicationUserId], -- ahora FK a AspNetUsers.Id
+    [ApplicationUserId],
     [DateOfReview],
     [OverallRating],
     [ReviewTitle],
@@ -173,7 +173,7 @@ SET IDENTITY_INSERT [dbo].[Rental] ON;
 
 INSERT INTO [dbo].[Rental] (
     [Id],
-    [ApplicationUserId], -- FK a AspNetUsers.Id
+    [ApplicationUserId], 
     [Name],
     [Surname],
     [DeliveryAddress],
@@ -204,7 +204,7 @@ SET IDENTITY_INSERT [dbo].[Rental] OFF;
 -----------------------------------------------------------
 INSERT INTO [dbo].[RentDevices] (
     [DeviceId],
-    [RentalId],
+    [RentlId],
     [Price],
     [Quantity],
     [Description]
