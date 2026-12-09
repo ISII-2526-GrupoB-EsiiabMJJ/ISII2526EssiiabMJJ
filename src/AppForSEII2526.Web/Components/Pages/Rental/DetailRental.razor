@@ -22,10 +22,7 @@ else
             <th>Delivery Address</th>
             <td id="DeliveryAddress">@rental.DeliveryAddress</td>
         </tr>
-        <tr>
-            <th>Payment Method</th>
-            <td id="PaymentMethod">@rental.PaymentMethod</td>
-        </tr>
+      
         <tr>
             <th>Rental Date</th>
             <td id="RentalDate">@rental.RentalDate.ToString("dd/MM/yyyy hh:mm:ss")</td>
@@ -40,27 +37,27 @@ else
     <table class="table" id="RentedDevices">
         <thead>
             <tr>
-                <th scope="col">DeviceID </th>
+               
                 <th scope="col">Model</th>
                 <th scope="col">Price for Rent</th>
-                <th scope="col">Description</th>
+                <th scope="col">Quantity</th>
             </tr>
         </thead>
         <tbody>
             @foreach (RentalItemDTO item in rental.RentalItems)
             {
                 <tr id="RentalItem_@item.DeviceID">
-                    <td>@item.DeviceID</td>
+                   
                     <td>@item.Model</td>
                     <td>@item.PriceForRent €</td>
-                    <td>@item.Description</td>
+                    <td>@item.QuantityForRent</td>
                 </tr>
             }
         </tbody>
         <tfoot>
-            @*colspan is used to state that TWO columns are collapsed*@
+            
         <th scope="row" colspan="2" class="text-end">Total Price</th>
-        <td id="TotalPrice">@rental.TotalPrice €</td>
+        <td id="TotalPrice">@rental.TotalPrice.ToString("F2") €</td>
         </tfoot>
 
     </table>
