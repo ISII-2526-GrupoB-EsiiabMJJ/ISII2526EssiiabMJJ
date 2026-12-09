@@ -7,7 +7,9 @@ namespace AppForSEII2526.API.Models
     {
 
         public Model(){}
-        public Model(int id, string nameModel)
+        public Model(
+            int id, 
+            string nameModel)
         {
             this.Id = id;
             this.NameModel = nameModel;
@@ -27,7 +29,7 @@ namespace AppForSEII2526.API.Models
         }
 
         [Key]
-        //[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+       
         public int Id { get; set; }
 
         [Required]

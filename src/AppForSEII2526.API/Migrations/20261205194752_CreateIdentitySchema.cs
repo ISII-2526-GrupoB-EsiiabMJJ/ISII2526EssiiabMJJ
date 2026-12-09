@@ -191,7 +191,8 @@ namespace AppForSEII2526.API.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CustomerUserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CustomerNameSurname = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Surname = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     ApplicationUserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     DeliveryAddress = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     PaymentMethod = table.Column<int>(type: "int", nullable: false),
@@ -345,6 +346,7 @@ namespace AppForSEII2526.API.Migrations
                     PurchaseId = table.Column<int>(type: "int", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     DeviceId1 = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
@@ -374,14 +376,14 @@ namespace AppForSEII2526.API.Migrations
                 columns: table => new
                 {
                     DeviceId = table.Column<int>(type: "int", nullable: false),
-                    RentalId = table.Column<int>(type: "int", nullable: false),
+                    RentId = table.Column<int>(type: "int", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Price = table.Column<double>(type: "float", nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_RentDevices", x => new { x.RentalId, x.DeviceId });
+                    table.PrimaryKey("PK_RentDevices", x => new { x.RentId, x.DeviceId });
                     table.ForeignKey(
                         name: "FK_RentDevices_Device_DeviceId",
                         column: x => x.DeviceId,
@@ -389,8 +391,8 @@ namespace AppForSEII2526.API.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_RentDevices_Rental_RentalId",
-                        column: x => x.RentalId,
+                        name: "FK_RentDevices_Rental_RentId",
+                        column: x => x.RentId,
                         principalTable: "Rental",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);

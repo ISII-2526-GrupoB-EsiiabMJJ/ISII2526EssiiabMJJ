@@ -313,7 +313,7 @@ namespace AppForSEII2526.API.Migrations
 
             modelBuilder.Entity("AppForSEII2526.API.Models.RentDevice", b =>
                 {
-                    b.Property<int>("RentalId")
+                    b.Property<int>("RentId")
                         .HasColumnType("int");
 
                     b.Property<int>("DeviceId")
@@ -329,7 +329,7 @@ namespace AppForSEII2526.API.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.HasKey("RentalId", "DeviceId");
+                    b.HasKey("RentId", "DeviceId");
 
                     b.HasIndex("DeviceId");
 
@@ -724,7 +724,7 @@ namespace AppForSEII2526.API.Migrations
 
                     b.HasOne("AppForSEII2526.API.Models.Rental", "Rent")
                         .WithMany("RentalItems")
-                        .HasForeignKey("RentalId")
+                        .HasForeignKey("RentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
