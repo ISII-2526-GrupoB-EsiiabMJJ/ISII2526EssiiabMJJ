@@ -5,18 +5,16 @@ namespace AppForSEII2526.API.Models
 {
     public class RentDevice
     {
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+      
        
 
         public Device Device { get; set; }
         public int DeviceId { get; set; }
 
         public Rental Rent { get; set; }
-        public int RentalId { get; set; }  // 🔹 Foreign key (descomenta esta línea)
+        public int RentId { get; set; }  
 
-        [StringLength(100, ErrorMessage = "Title name cannot be longer than 50 characters.")]
-        public string? Description { get; set; }
+      
 
         [Required]
         public double Price { get; set; }
@@ -31,7 +29,7 @@ namespace AppForSEII2526.API.Models
             Device = device;
             DeviceId = device.Id;
             Rent = rent;
-            RentalId = rent.Id;
+            RentId = rent.Id;
         }
 
         public RentDevice(int deviceId, Rental rental, double price, int quantity)
@@ -50,7 +48,6 @@ namespace AppForSEII2526.API.Models
                    EqualityComparer<Device>.Default.Equals(Device, item.Device) &&
                    Price == item.Price &&
                    Quantity == item.Quantity &&
-                   Description == item.Description &&
                    DeviceId == item.DeviceId;
         }
     }

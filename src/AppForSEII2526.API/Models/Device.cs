@@ -25,7 +25,7 @@ namespace AppForSEII2526.API.Models
             string name,
             string color,
             string brand,
-            string description,
+            string? description,
 
             Model model,
 
@@ -85,14 +85,15 @@ namespace AppForSEII2526.API.Models
 
         [Required]
         [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre minimo debe tener 3 caracteres y como maximo 100")]
-        public string Name { get; set; }
+        public string? Name { get; set; }
         [Required]
-        public string Color { get; set; }
+        public string? Color { get; set; }
         [Required]
-        public string Brand { get; set; }
-        [Required]
-        [StringLength(100, ErrorMessage = "Title name cannot be longer than 50 characters.")]
-        public string Description { get; set; }
+        public string? Brand { get; set; }
+
+       
+        [StringLength(100, ErrorMessage = "La descripción no puede tener más de 50 caracteres.")]
+        public string? Description { get; set; }
 
 
 
