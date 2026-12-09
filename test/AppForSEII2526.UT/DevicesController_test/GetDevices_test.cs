@@ -48,10 +48,10 @@ namespace AppForSEII2526.UT.DevicesController_test
                     Quantity = 1
                 });
             }
-           
-            var rental = new Rental("Jaime", "Cátedra", user, "Albacete", 
+
+            var rental = new Rental("Jaime", "Cátedra", user, "Albacete",
                 DateTime.Parse("2025-11-01"), PaymentMethodTypes.CreditCard,
-                DateTime.Parse("2025-11-01"), DateTime.Parse("2025-11-04"),300.48, rentDevices);
+                DateTime.Parse("2025-11-01"), DateTime.Parse("2025-11-04"), 300.48, rentDevices);
 
             foreach (var rd in rentDevices)
             {
@@ -76,7 +76,7 @@ namespace AppForSEII2526.UT.DevicesController_test
                 new DeviceRentalDTO(2,2025,49.99,"RTX 5080 Gaming Pro","NVIDIA GeForce RTX 5080","Plata","MSI",8),
                 new DeviceRentalDTO(1,2025,59.99,"RTX 5090 Founders Edition","NVIDIA GeForce RTX 5090","Negro","NVIDIA", 5)
             };
-       
+
             // Todos
             var allDevices = dispositivos.OrderBy(d => d.Brand).ToList();
 

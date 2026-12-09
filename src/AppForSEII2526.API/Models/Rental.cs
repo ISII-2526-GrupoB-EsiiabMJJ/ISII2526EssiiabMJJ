@@ -12,15 +12,15 @@ namespace AppForSEII2526.API.Models
         }
 
         public Rental(
-            string name, 
-            string surname, 
-            ApplicationUser applicationUser, 
-            string deliveryAddress, 
+            string name,
+            string surname,
+            ApplicationUser applicationUser,
+            string deliveryAddress,
             //int id,
-            DateTime rentalDate, 
-            PaymentMethodTypes paymentMethod, 
-            DateTime rentalDateFrom, 
-            DateTime rentalDateTo, 
+            DateTime rentalDate,
+            PaymentMethodTypes paymentMethod,
+            DateTime rentalDateFrom,
+            DateTime rentalDateTo,
             double totalPrice,
             IList<RentDevice> rentalItems
             )
@@ -41,7 +41,7 @@ namespace AppForSEII2526.API.Models
             TotalPrice = totalPrice;
             ApplicationUserId = applicationUser.Id;
         }
-       public int Id { get; set; }
+        public int Id { get; set; }
 
         public double TotalPrice { get; set; }
 
@@ -66,7 +66,7 @@ namespace AppForSEII2526.API.Models
         public IList<RentDevice> RentalItems { get; set; }
 
         public ApplicationUser ApplicationUser { get; set; }
-        
+
         [Required]
         public string ApplicationUserId { get; set; }
 
@@ -85,7 +85,7 @@ namespace AppForSEII2526.API.Models
         }
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id,Name );
+            return HashCode.Combine(Id, Name);
         }
     }
     public enum PaymentMethodTypes

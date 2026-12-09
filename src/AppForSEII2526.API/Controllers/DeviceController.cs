@@ -1,7 +1,8 @@
-﻿using AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs;
-using AppForSEII2526.API.DTOs.DeviceDTOs;
+﻿using AppForSEII2526.API.DTOs.DeviceDTOs;
+using AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Net;
 
 namespace AppForSEII2526.API.Controllers
@@ -19,32 +20,25 @@ namespace AppForSEII2526.API.Controllers
             _logger = logger;
         }
 
+
         //-------------------------------------------------
         // GET: api/Device/rental
-        // Lista todos los dispositivos filtrando por marca o modelo
+        // Lista todos los dispositivos filtrando por precio o modelo
         //-------------------------------------------------
         [HttpGet("rental")]
         [ProducesResponseType(typeof(IList<DeviceRentalDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
         public async Task<IActionResult> GetDeviceForRental(
-            string? deviceBrand,
-            string? deviceModel)
+            double? price,
+            string? model)
         {
-            // Validación básica
-            if (!string.IsNullOrEmpty(deviceBrand))
-                deviceBrand = deviceBrand.Trim().ToLower();
-
-            if (!string.IsNullOrEmpty(deviceModel))
-                deviceModel = deviceModel.Trim().ToLower();
-
-            // Consulta
             var devices = await _context.Device
                 .Include(d => d.Model)
                 .Include(d => d.RentedDevices)
                     .ThenInclude(rd => rd.Rent)
                 .Where(d =>
-                    (string.IsNullOrEmpty(deviceBrand) || d.Brand.ToLower().Contains(deviceBrand)) &&
-                    (string.IsNullOrEmpty(deviceModel) || d.Model.NameModel.ToLower().Contains(deviceModel))
+                    (price == null || d.priceForRent == price) &&
+                    (model == null || d.Model.NameModel.ToLower().Contains(model.ToLower()))
                 )
                 .OrderBy(d => d.Brand)
                 .Select(d => new DeviceRentalDTO(
@@ -54,11 +48,13 @@ namespace AppForSEII2526.API.Controllers
                     d.Name,
                     d.Model.NameModel,
                     d.Color,
-                    d.Brand))
+                    d.Brand,
+                    d.quantityForRent))
                 .ToListAsync();
 
             return Ok(devices);
         }
+
 
         //-------------------------------------------------
         // GET: api/Device/rentalByDate
@@ -93,7 +89,8 @@ namespace AppForSEII2526.API.Controllers
                     d.Name,
                     d.Model.NameModel,
                     d.Color,
-                    d.Brand))
+                    d.Brand,
+                    d.quantityForRent))
                 .ToListAsync();
 
             return Ok(devices);

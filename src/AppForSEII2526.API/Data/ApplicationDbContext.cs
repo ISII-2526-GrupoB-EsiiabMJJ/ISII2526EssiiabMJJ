@@ -31,7 +31,7 @@ namespace AppForSEII2526.API.Data
             builder.Entity<Review>().HasKey(x => x.ReviewId);
             builder.Entity<Model>().HasKey(x => x.Id);
             builder.Entity<Device>().HasKey(x => x.Id);
-            builder.Entity<RentDevice>().HasKey(x => x.DeviceId);
+            // builder.Entity<RentDevice>().HasKey(x => x.DeviceId);
             builder.Entity<Rental>().HasKey(x => x.Id);
             builder.Entity<Scale>().HasKey(x => x.Id);
             builder.Entity<Repair>().HasKey(x => x.Id);
@@ -108,10 +108,9 @@ namespace AppForSEII2526.API.Data
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
 
-
-           builder.Entity<RentDevice>()
-                .HasKey(rd => new { rd.RentalId, rd.DeviceId });
-
+            builder.Entity<RentDevice>()
+                // .HasKey(rd => new { rd.Rent, rd.DeviceId, rd.Price, rd.Quantity });
+                .HasKey(rd => new { rd.RentId, rd.DeviceId });
             builder.Entity<RentDevice>()
                 .HasOne(rd => rd.Device)
                 .WithMany(d => d.RentedDevices)
@@ -122,7 +121,7 @@ namespace AppForSEII2526.API.Data
             builder.Entity<RentDevice>()
                 .HasOne(rd => rd.Rent)
                 .WithMany(r => r.RentalItems)
-                .HasForeignKey(rd => rd.RentalId)
+                .HasForeignKey(rd => rd.RentId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
 
