@@ -33,23 +33,24 @@ namespace AppForSEII2526.UIT.Shared.CU_Alquileres
         {
             WaitPageReady();
 
-            
+            WaitForBeingVisible(_deviceModelBy);
+            var modelInput = _driver.FindElement(_deviceModelBy);
+            modelInput.Clear();
+
             if (!string.IsNullOrEmpty(modelFilter))
             {
-                WaitForBeingVisible(_deviceModelBy);
-
-                var modelInput = _driver.FindElement(_deviceModelBy);
-                modelInput.Clear();
+               
                 modelInput.SendKeys(modelFilter);
             }
 
-            
+
+            WaitForBeingVisible(_maxPriceBy);
+            var priceInput = _driver.FindElement(_maxPriceBy);
+            priceInput.Clear();
+
             if (!string.IsNullOrEmpty(maxPrice))
             {
-                WaitForBeingVisible(_maxPriceBy);
-
-                var priceInput = _driver.FindElement(_maxPriceBy);
-                priceInput.Clear();
+                
                 priceInput.SendKeys(maxPrice.Replace(",", "."));
             }
 
