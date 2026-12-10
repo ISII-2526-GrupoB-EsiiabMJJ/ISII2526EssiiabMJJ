@@ -146,41 +146,7 @@ namespace AppForSEII2526.UT.RentalsController_test
             Assert.Equal(expectedRental, actualRental);
         }
 
-        /*MODIFICACION SPRINT 2
-        [Fact]
-        [Trait("Database", "WithoutFixture")]
-        [Trait("LevelTesting", "Unit Testing")]
-        public async Task CreateRental_Error_test()
-        {
-            var mock = new Mock<ILogger<RentalsController>>();
-            var logger = mock.Object;
-            var controller = new RentalsController(_context, logger);
-
-           
-            var rentalDTO = new RentalForCreateDTO(
-               1,
-                _userName,
-                _customerNameSurname,
-                _deliveryAddress,
-                PaymentMethodTypes.CreditCard,
-                DateTime.Today.AddDays(2),
-                DateTime.Today.AddDays(5),
-                new List<RentalItemDTO>()
-                {
-                    new RentalItemDTO(1, _model1Name, "Azul", 59.99)
-                }
-            );
-
-            
-
-            var result = await controller.CreateRental(rentalDTO);
-
-           var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var errors  = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            var expected_error = "Error! El color debe ser Blanco o Negro y no puede ser nulo";
-            
-            Assert.Equal(expected_error, errors.Errors["Color"][0]);
-        }*/
+       
     }
 }
 /*{
@@ -194,7 +160,6 @@ namespace AppForSEII2526.UT.RentalsController_test
       "deviceID": 2,
       "priceForRent": 49.99,
       "quantityForRent": 2,
-     
       "model": "NVIDIA GeForce RTX 5080"
     },
     {
