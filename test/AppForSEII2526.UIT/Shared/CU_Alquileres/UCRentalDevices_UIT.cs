@@ -85,9 +85,9 @@ public class UCRentalDevices_UIT : UC_UIT
             "Calle Universidad 1",
             paymentMethod
         );
-
+        Thread.Sleep(2000);
         createRental.PressRentYourDevices();
-
+        Thread.Sleep(1000);
         _output.WriteLine($"[{paymentMethod}] URL después de Submit: {_driver.Url}");
         _output.WriteLine($"[{paymentMethod}] PAGE SOURCE: {_driver.PageSource}");
 
