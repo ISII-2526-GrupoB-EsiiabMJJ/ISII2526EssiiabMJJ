@@ -16,18 +16,19 @@ namespace AppForSEII2526.UIT.Shared.CU_Alquileres
         {
             WaitForBeingVisible(By.Id("NameSurname"));
 
+
             
             var nameField = _driver.FindElement(By.Id("NameSurname"));
-            nameField.Clear();
+            nameField.SendKeys(Keys.Control + "a");
             if (!string.IsNullOrEmpty(nameSurname))
                 nameField.SendKeys(nameSurname);
 
             var addressField = _driver.FindElement(By.Id("DeliveryAddress"));
-            addressField.Clear();
+            addressField.SendKeys(Keys.Control + "a");
             if (!string.IsNullOrEmpty(deliveryAddress))
                 addressField.SendKeys(deliveryAddress);
 
-           
+
             if (!string.IsNullOrEmpty(paymentMethod))
             {
                 var selectElement = new SelectElement(_paymentMethod());
@@ -38,9 +39,11 @@ namespace AppForSEII2526.UIT.Shared.CU_Alquileres
             var quantityFields = _driver.FindElements(By.CssSelector("input[id^='quantity_']"));
             foreach (var qField in quantityFields)
             {
-                qField.Clear();
                 if (!string.IsNullOrEmpty(quantity))
+                {
+                    qField.SendKeys(Keys.Control + "a");
                     qField.SendKeys(quantity);
+                }
             }
         }
 

@@ -1,6 +1,6 @@
 ﻿namespace AppForSEII2526.API.DTOs.RentalDTOSs
 {
-    
+
     public class RentalItemDTO
     {
         public RentalItemDTO()

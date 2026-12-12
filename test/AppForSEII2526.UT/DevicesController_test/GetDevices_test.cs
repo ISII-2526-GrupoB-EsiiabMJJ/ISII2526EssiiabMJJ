@@ -35,7 +35,7 @@ namespace AppForSEII2526.UT.DevicesController_test
                 new Device(4,2025,QualityType.MediumHight,5,10,64.99,2299.99,"RTX 5090 OC Edition","Negro/Rojo","ASUS","Versión overclockeada con triple ventilador",models[0],new List<RentDevice>(),new List<ReviewItem>(),new List<PurchaseItem>())
             };
 
-            var user = new ApplicationUser("1", "Petru", "Vlad", "petru.vlad@uclm.es");
+            var user = new ApplicationUser("2", "Jaime", "Cátedra", "jaime.catedra@uclm.es");
 
             var rentDevices = new List<RentDevice>();
             foreach (var device in devices.Take(2))
@@ -49,14 +49,15 @@ namespace AppForSEII2526.UT.DevicesController_test
                 });
             }
 
-            var rental = new Rental("Petru", "Vlad", user, "Albacete",
+            var rental = new Rental("Jaime", "Cátedra", user, "Albacete",
                 DateTime.Parse("2025-11-01"), PaymentMethodTypes.CreditCard,
-                DateTime.Parse("2025-11-01"), DateTime.Parse("2025-11-04"), rentDevices);
+                DateTime.Parse("2025-11-01"), DateTime.Parse("2025-11-04"), 300.48, rentDevices);
 
             foreach (var rd in rentDevices)
             {
                 rd.Rent = rental;
-                rd.RentalId = rental.Id;
+                rd.RentId = rental.Id;
+
             }
 
             _context.Add(user);
@@ -70,10 +71,10 @@ namespace AppForSEII2526.UT.DevicesController_test
         {
             var dispositivos = new List<DeviceRentalDTO>()
             {
-                new DeviceRentalDTO(4,2025,64.99,"RTX 5090 OC Edition","NVIDIA GeForce RTX 5090","Negro/Rojo","ASUS"),
-                new DeviceRentalDTO(3,2025,39.99,"RTX 4080 Ti Dual Fan","NVIDIA GeForce RTX 4080 Ti","Blanco","Gigabyte"),
-                new DeviceRentalDTO(2,2025,49.99,"RTX 5080 Gaming Pro","NVIDIA GeForce RTX 5080","Plata","MSI"),
-                new DeviceRentalDTO(1,2025,59.99,"RTX 5090 Founders Edition","NVIDIA GeForce RTX 5090","Negro","NVIDIA")
+                new DeviceRentalDTO(4,2025,64.99,"RTX 5090 OC Edition","NVIDIA GeForce RTX 5090","Negro/Rojo","ASUS",3),
+                new DeviceRentalDTO(3,2025,39.99,"RTX 4080 Ti Dual Fan","NVIDIA GeForce RTX 4080 Ti","Blanco","Gigabyte",6),
+                new DeviceRentalDTO(2,2025,49.99,"RTX 5080 Gaming Pro","NVIDIA GeForce RTX 5080","Plata","MSI",8),
+                new DeviceRentalDTO(1,2025,59.99,"RTX 5090 Founders Edition","NVIDIA GeForce RTX 5090","Negro","NVIDIA", 5)
             };
 
             // Todos
@@ -88,8 +89,8 @@ namespace AppForSEII2526.UT.DevicesController_test
             return new List<object[]>
             {
                 new object[] { null, null, allDevices },
-                new object[] { "MSI", null, msiDevices },
-                new object[] { "ASUS", null, asusDevices },
+                new object[] { 49.99, null, msiDevices },
+                new object[] { 64.99, null, asusDevices },
             };
         }
 
@@ -97,17 +98,16 @@ namespace AppForSEII2526.UT.DevicesController_test
         [MemberData(nameof(TestCasesFor_GetDeviceForRental_OK))]
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
-        public async Task GetDevisceForRental_OK_test(string? filterTitle, string? filterGenre, IList<DeviceRentalDTO> dispositivosEsperados)
+        public async Task GetDevisceForRental_OK_test(double? filterPrice, string? filterModel, IList<DeviceRentalDTO> dispositivosEsperados)
         {
             var controller = new DeviceController(_context, null);
-            var result = await controller.GetDeviceForRental(filterTitle, filterGenre);
+            var result = await controller.GetDeviceForRental(filterPrice, filterModel);
             var okResult = Assert.IsType<OkObjectResult>(result);
             var retornoControlador = Assert.IsType<List<DeviceRentalDTO>>(okResult.Value);
             Assert.Equal(dispositivosEsperados, retornoControlador, new DeviceRentalDTOComparer());
         }
 
-        // Eliminamos el test de BadRequest porque el controlador actual no devuelve BadRequest
-        // y lo reemplazamos por un test que compruebe Ok con filtros nulos
+        // Test que compruebe Ok con filtros nulos
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]

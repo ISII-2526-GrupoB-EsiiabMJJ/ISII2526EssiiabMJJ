@@ -37,7 +37,7 @@ namespace AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs
 
         public int Id { get; set; }
         public int Year { get; set; }
-     
+
 
 
         public double priceForRent { get; set; }
