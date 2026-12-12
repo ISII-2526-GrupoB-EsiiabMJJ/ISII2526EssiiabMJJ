@@ -32,7 +32,7 @@ namespace AppForSEII2526.API.DTOs.DeviceDTOs.DevideRentalDTOs
             this.Color = color;
             this.Brand = brand;
             this.Quantity = quantity;
-
+         
         }
 
         public int Id { get; set; }

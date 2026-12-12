@@ -6,13 +6,13 @@
         public RentalItemDTO()
         {
         }
-        public RentalItemDTO(int deviceID,
+        public RentalItemDTO(int deviceID, 
             string name,
-            string brand,
+            string brand, 
             string model,
             int year,
-            string color,
-            double priceForRent,
+            string color, 
+            double priceForRent, 
             int quantityForRent)
         {
             DeviceID = deviceID;
@@ -23,7 +23,7 @@
             Color = color;
             PriceForRent = priceForRent;
             QuantityForRent = quantityForRent;
-
+         
         }
 
         public int DeviceID { get; set; }
@@ -55,7 +55,7 @@
                    DeviceID == dTO.DeviceID &&
                   Color == dTO.Color &&
                   Name == dTO.Name &&
-                  Year == dTO.Year &&
+                  Year == dTO.Year &&   
                     Brand == dTO.Brand &&
                    PriceForRent == dTO.PriceForRent &&
                    Model == dTO.Model &&
@@ -65,13 +65,13 @@
         public override int GetHashCode()
         {
             return HashCode.Combine(
-                DeviceID,
+                DeviceID, 
                 PriceForRent,
-                Color,
+                Color, 
                 Model,
                 Name,
                 Brand,
-                Year,
+                Year, 
                 QuantityForRent);
         }
     }

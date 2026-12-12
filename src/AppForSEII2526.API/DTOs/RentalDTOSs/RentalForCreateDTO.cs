@@ -27,16 +27,16 @@
 
         [DataType(System.ComponentModel.DataAnnotations.DataType.MultilineText)]
         [Display(Name = "Delivery Address")]
-        [StringLength(50, MinimumLength = 10, ErrorMessage = "Delivery address must have at least 10 characters")]
-        [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your address for delivery")]
+        [StringLength(50, MinimumLength = 10, ErrorMessage = "Dirección de entrega debe tener al menos 10 caracteres")]
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Por favor, establezca su dirección para la entrega")]
         public string DeliveryAddress { get; set; }
 
         
         [Required]
         public string CustomerUserName { get; set; }
 
-        [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your Name and Surname")]
-        [StringLength(50, MinimumLength = 10, ErrorMessage = "Name and Surname must have at least 10 characters")]
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Por favor, establezca su nombre y apellido")]
+        [StringLength(50, MinimumLength = 10, ErrorMessage = "El nombre y apellido deben tener al menos 10 caracteres")]
         public string CustomerNameSurname { get; set; }
 
         public IList<RentalItemDTO> RentalItems { get; set; }
@@ -57,7 +57,7 @@
         {
             get
             {
-                return RentalItems.Sum(ri => ri.PriceForRent * NumberOfDays);
+                return RentalItems.Sum(ri => ri.PriceForRent  * ri.QuantityForRent* NumberOfDays);
             }
         }
 

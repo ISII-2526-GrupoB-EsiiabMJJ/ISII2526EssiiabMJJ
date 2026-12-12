@@ -20,17 +20,17 @@ namespace AppForSEII2526.API.Controllers
             _logger = logger;
         }
 
-
-        //-------------------------------------------------
-        // GET: api/Device/rental
-        // Lista todos los dispositivos filtrando por precio o modelo
-        //-------------------------------------------------
-        [HttpGet("rental")]
-        [ProducesResponseType(typeof(IList<DeviceRentalDTO>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public async Task<IActionResult> GetDeviceForRental(
-            double? price,
-            string? model)
+       
+//-------------------------------------------------
+// GET: api/Device/rental
+// Lista todos los dispositivos filtrando por precio o modelo
+//-------------------------------------------------
+[HttpGet("rental")]
+[ProducesResponseType(typeof(IList<DeviceRentalDTO>), (int)HttpStatusCode.OK)]
+[ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+public async Task<IActionResult> GetDeviceForRental(
+    double? price,
+    string? model)
         {
             var devices = await _context.Device
                 .Include(d => d.Model)

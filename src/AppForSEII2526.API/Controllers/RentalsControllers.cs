@@ -16,12 +16,12 @@ namespace AppForSEII2526.API.Controllers
             _logger = logger;
         }
 
-
-        [HttpGet]
-        [Route("[action]")]
-        [ProducesResponseType(typeof(RentalDetailDTO), (int)HttpStatusCode.OK)]
-        [ProducesResponseType((int)HttpStatusCode.NotFound)]
-        public async Task<ActionResult> GetRental(int id)
+       
+[HttpGet]
+[Route("[action]")]
+[ProducesResponseType(typeof(RentalDetailDTO), (int)HttpStatusCode.OK)]
+[ProducesResponseType((int)HttpStatusCode.NotFound)]
+public async Task<ActionResult> GetRental(int id)
         {
             if (_context.Rental == null)
             {
@@ -85,8 +85,8 @@ namespace AppForSEII2526.API.Controllers
             if (rentalForCreate.RentalItems.Count == 0)
                 ModelState.AddModelError("RentalItems", "Error! Tu alquiler debe incluir al menos un dispositivo para ser rentado");
 
-
-
+      
+          
 
             var user = _context.ApplicationUser.FirstOrDefault(au => au.UserName.Equals(rentalForCreate.CustomerUserName));
 
@@ -117,9 +117,9 @@ namespace AppForSEII2526.API.Controllers
                 })
                 .ToList();
 
-
+            
             Rental rental = new Rental(rentalForCreate.CustomerUserName, rentalForCreate.CustomerNameSurname,
-              user, rentalForCreate.DeliveryAddress, DateTime.Now,
+              user, rentalForCreate.DeliveryAddress ,DateTime.Now,
               (AppForSEII2526.API.Models.PaymentMethodTypes)rentalForCreate.PaymentMethod,
               rentalForCreate.RentalDateFrom, rentalForCreate.RentalDateTo, rentalForCreate.TotalPrice, new List<RentDevice>());
 
