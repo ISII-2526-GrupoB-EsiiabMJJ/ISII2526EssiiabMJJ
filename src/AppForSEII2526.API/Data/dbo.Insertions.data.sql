@@ -204,12 +204,12 @@ SET IDENTITY_INSERT [dbo].[Rental] OFF;
 -----------------------------------------------------------
 INSERT INTO [dbo].[RentDevices] (
     [DeviceId],
-    [RentlId],
+    [RentId],
     [Price],
-    [Quantity],
-    [Description]
+    [Quantity]
+
 )
 VALUES
-    (2, 1, 49.99, 1, 'Tarjeta gráfica de última generación ideal para gaming 4K y renderizado profesional.'),
-    (3, 1, 39.99, 1, 'Excelente rendimiento para videojuegos exigentes y aplicaciones de diseño 3D.'),
-    (4, 1, 64.99, 1, 'Modelo tope de gama con gran eficiencia energética y potencia para IA y gráficos avanzados.');
+    (2, 1, 49.99, 1),
+    (3, 1, 39.99, 1),
+    (4, 1, 64.99, 1);
