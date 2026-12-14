@@ -6,10 +6,10 @@ public class UCRentalDevices_UIT : UC_UIT
     private CreateRental_PO createRental;
     private DetailRental_PO detailRental;
 
-    private const string deviceModel1 = "NVIDIA GeForce RTX 5090";
-    private const string deviceName1 = "RTX 5090 Founders Edition";
+    private const string deviceModel1 = "NVIDIA GeForce RTX 4080 Ti";
+    private const string deviceName1 = "RTX 4080 Ti Dual Fan";
     private const string devicePrice1 = "39.99";
-    private const string deviceDescription1 = "Random comment for test";
+ 
 
     
     private List<string> chosedDevices = new List<string> {
@@ -373,5 +373,67 @@ public class UCRentalDevices_UIT : UC_UIT
 
         Assert.True(persisted);
     }
-  
-}
+    [Fact]
+    [Trait("LevelTesting", "Functional Testing")]
+    public void UCCambioSprint3()
+    {
+        InitialStepsForRentalDevices_UIT();
+
+        var from = DateTime.Today.AddDays(1);
+        var to = DateTime.Today.AddDays(2);
+
+
+        listDevices.FilterDevices("", "39.99", from, to);
+        listDevices.ClickAddDevice("NVIDIA GeForce RTX 4080 Ti");
+        listDevices.ClickAddDevice("AMD RADEON XTX 7700");
+        listDevices.ClickAddDevice("AMD RADEON XTX 7900");
+
+        listDevices.FilterDevices("NVIDIA GeForce RTX 5080", "", from, to);
+        listDevices.ClickAddDevice("NVIDIA GeForce RTX 5080");
+
+        listDevices.clickButton(By.Id("Rent"));
+        var waitForm = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+        waitForm.Until(d => d.FindElements(By.Id("NameSurname")).Count > 0);
+
+        createRental.PressModifyDevices();
+        listDevices.WaitForDevicesPage();
+        listDevices.ClickRemoveDevice("NVIDIA GeForce RTX 4080 Ti");
+        listDevices.ClickRemoveDevice("AMD RADEON XTX 7700");
+        listDevices.ClickRemoveDevice("AMD RADEON XTX 7900");
+
+        listDevices.clickButton(By.Id("Rent"));
+        var waitForm1 = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+        waitForm1.Until(d => d.FindElements(By.Id("NameSurname")).Count > 0);
+
+        createRental.FillInRentalInfo(
+            "Jaime Cátedra",
+            "Calle Universidad 1",
+            "CreditCard",
+            "5"
+        );
+
+
+        createRental.PressRentYourDevices();
+
+        try
+        {
+            createRental.PressOkModalDialog();
+        }
+        catch (WebDriverTimeoutException)
+        {
+            _output.WriteLine($"No apareció el modal de confirmación");
+        }
+
+        var waitUrl = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+
+        waitUrl.Until(d =>
+        {
+            _output.WriteLine($"URL actual: {d.Url}");
+            return d.Url.ToLower().Contains("detailrental");
+        });
+       
+        Assert.Contains("detailrental", _driver.Url.ToLower());
+
+    }
+
+    }
