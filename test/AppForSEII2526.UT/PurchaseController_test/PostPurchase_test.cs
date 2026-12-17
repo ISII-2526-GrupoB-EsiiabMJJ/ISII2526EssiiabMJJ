@@ -37,7 +37,7 @@ namespace AppForSEII2526.UT.PurchasesController_test
                 999.99,
                 "RTX 5090 Founders Edition",
                 "Negro",
-                "NVIDIA",
+                "Samsung",
                 "Máximo rendimiento en gaming 8K y tareas de IA",
                 models[0],
                 new List<RentDevice>(),
@@ -119,7 +119,7 @@ namespace AppForSEII2526.UT.PurchasesController_test
 
             var item = purchaseDetail.PurchaseItems.First();
             Assert.Equal(_deviceWithStock.Id, item.DeviceId);
-            Assert.Equal("NVIDIA", item.Brand);
+            Assert.Equal("Samsung", item.Brand);
             Assert.Equal("NVIDIA GeForce RTX 5090", item.Model);
             Assert.Equal("Negro", item.Color);
             Assert.Equal(999.99m, item.Price);
