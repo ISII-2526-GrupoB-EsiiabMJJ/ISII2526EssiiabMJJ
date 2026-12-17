@@ -35,7 +35,8 @@
         [JsonIgnore]
         public string? Description { get; set; }
 
-        [JsonIgnore]
+        //MODIFICACION SPRINT 2
+        //[JsonIgnore]
         public string? Color { get; set; }
 
         [JsonIgnore]
