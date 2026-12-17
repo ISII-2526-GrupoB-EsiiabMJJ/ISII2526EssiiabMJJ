@@ -150,6 +150,14 @@ namespace AppForSEII2526.API.Controllers
 					continue;
 				}
 
+				if(!device.Brand.Contains("Samsung") && !device.Brand.Contains("Lenovo") && !device.Model.NameModel.Contains("Samsung") && !device.Model.NameModel.Contains("Lenovo"))
+
+                {
+                    ModelState.AddModelError(
+                        "Device",
+                        "Error: Las tecnologias de otras marcas estan agotadas");
+                }
+
 				if (device.quantityForPurchase < item.Quantity)
 				{
 					ModelState.AddModelError(
