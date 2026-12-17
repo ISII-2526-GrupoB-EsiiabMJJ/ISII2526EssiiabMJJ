@@ -85,8 +85,14 @@ public async Task<ActionResult> GetRental(int id)
             if (rentalForCreate.RentalItems.Count == 0)
                 ModelState.AddModelError("RentalItems", "Error! Tu alquiler debe incluir al menos un dispositivo para ser rentado");
 
-      
+
+
           
+            //MODIFICACION SPRINT 2
+            if ((rentalForCreate.RentalItems.Any(ri => ri.Color == null)) || (!rentalForCreate.RentalItems.Any(ri => ri.Color.StartsWith("Blanco") ) && !rentalForCreate.RentalItems.Any(ri => ri.Color.StartsWith("Negro"))))
+            {
+                ModelState.AddModelError("Color", "Error en el color. Por favor, introduce un color válido");
+            }
 
             var user = _context.ApplicationUser.FirstOrDefault(au => au.UserName.Equals(rentalForCreate.CustomerUserName));
 
